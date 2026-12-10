@@ -1,0 +1,7 @@
+2026-12-10T09:33:44Z BASELINE: sample.txt di Primary dan Backup identik, sha256 f2a88876...
+2026-12-10T09:33:48Z PEMICU: sample.txt di PVC Primary dimodifikasi lewat kubectl exec
+2026-12-10T09:33:58Z ANALISIS DAMPAK: scan integritas Primary, hasil di evidence_scan.txt
+2026-12-10T09:34:44Z DETEKSI: download sample.txt ditolak (checksum mismatch), tercatat DENY di audit log Primary
+2026-12-10T09:35:01Z CONTAINMENT: salinan file termodifikasi diamankan sebagai barang bukti
+2026-12-10T09:35:04Z PEMULIHAN: sample.txt di Primary dipulihkan dari salinan Backup yang utuh
+2026-12-10T09:35:12Z VERIFIKASI: scan ulang semua OK, download sample.txt berhasil (ALLOW), layanan kembali sehat

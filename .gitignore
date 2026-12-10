@@ -1,0 +1,4 @@
+*-key.pem
+*.key
+__pycache__/
+storage/**/data/
