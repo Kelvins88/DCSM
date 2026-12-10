@@ -1,27 +1,35 @@
 import grpc
+import json
+import os
 import sys
 
 import storage_pb2
 import storage_pb2_grpc
 
-TARGET = "10.16.54.89:50052"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-TOKENS = {
-    "admin1": "token-admin-123",
-    "budi": "token-budi-456",
-    "citra": "token-citra-789",
-}
+# Semua nilai bisa diganti lewat environment variable. Sertifikat dan token
+# dibaca dari folder pki/ yang berada di luar git (lihat .gitignore).
+PKI_DIR = os.environ.get("DCSM_PKI_DIR", os.path.join(BASE_DIR, "..", "pki"))
+TARGET = os.environ.get("DCSM_TARGET", "gateway.dcsm.local:443")
+TOKENS_FILE = os.environ.get("DCSM_TOKENS_FILE", os.path.join(PKI_DIR, "client-tokens.json"))
+
+
+def load_tokens():
+    try:
+        with open(TOKENS_FILE) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        print(f"Berkas token tidak ditemukan: {TOKENS_FILE}")
+        sys.exit(1)
 
 
 def get_stub():
-    import os
-    base = os.path.join(os.path.dirname(__file__), "..", "ca certificate")
-
-    with open(os.path.join(base, "client-key.pem"), "rb") as f:
+    with open(os.path.join(PKI_DIR, "client-key.pem"), "rb") as f:
         private_key = f.read()
-    with open(os.path.join(base, "client-cert.pem"), "rb") as f:
+    with open(os.path.join(PKI_DIR, "client-cert.pem"), "rb") as f:
         certificate_chain = f.read()
-    with open(os.path.join(base, "ca-cert.pem"), "rb") as f:
+    with open(os.path.join(PKI_DIR, "ca-cert.pem"), "rb") as f:
         root_cert = f.read()
 
     credentials = grpc.ssl_channel_credentials(
@@ -35,9 +43,9 @@ def get_stub():
 
 
 def get_token(username):
-    token = TOKENS.get(username)
+    token = load_tokens().get(username)
     if token is None:
-        print(f"User '{username}' tidak dikenal di sisi client (cek TOKENS)")
+        print(f"User '{username}' tidak dikenal di sisi client (cek {TOKENS_FILE})")
         sys.exit(1)
     return token
 
