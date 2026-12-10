@@ -1,0 +1,2 @@
+docker.io/library/dcsm-storage:1.0
+docker.io/library/dcsm-gateway:1.0

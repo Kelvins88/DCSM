@@ -1,0 +1,8 @@
+== berkas sensitif yang masih dilacak git (harus kosong) ==
+(kosong)
+== commit terakhir ==
+ea860fa Hapus kunci privat, sertifikat, dan users.json dari repo (diganti CA baru di luar git)
+bee13b9 Add Start_storage.sh script for storage server setup
+1bd7003 README: note that Gateway test key is included
+== sinkron dengan GitHub ==
+## main...origin/main

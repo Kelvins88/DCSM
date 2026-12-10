@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    STORAGE_PORT=50053 \
+    DATA_DIR=/app/data \
+    CERT_DIR=/app/certs
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir grpcio==1.84.0 protobuf==7.36.2 \
+ && groupadd --gid 10001 dcsm \
+ && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin dcsm \
+ && mkdir -p /app/certs /app/data \
+ && chown 10001:10001 /app/data
+
+COPY storage_server.py storage_pb2.py storage_pb2_grpc.py ./
+
+USER 10001:10001
+EXPOSE 50053
+CMD ["python", "-u", "storage_server.py"]

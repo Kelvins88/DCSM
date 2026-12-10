@@ -1,0 +1,85 @@
+# ServiceAccount khusus per komponen. Aplikasi tidak memanggil Kubernetes API,
+# jadi Role sengaja tanpa aturan (nol hak akses) dan token tidak dipasang ke Pod.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gateway-sa
+  namespace: dcsm
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: primary-sa
+  namespace: dcsm
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-sa
+  namespace: dcsm
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gateway-role
+  namespace: dcsm
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: primary-role
+  namespace: dcsm
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backup-role
+  namespace: dcsm
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gateway-rolebinding
+  namespace: dcsm
+subjects:
+  - kind: ServiceAccount
+    name: gateway-sa
+    namespace: dcsm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: gateway-role
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: primary-rolebinding
+  namespace: dcsm
+subjects:
+  - kind: ServiceAccount
+    name: primary-sa
+    namespace: dcsm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: primary-role
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backup-rolebinding
+  namespace: dcsm
+subjects:
+  - kind: ServiceAccount
+    name: backup-sa
+    namespace: dcsm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: backup-role

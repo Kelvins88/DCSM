@@ -1,0 +1,2 @@
+NAME                READY   STATUS    RESTARTS   AGE
+calico-node-xqs72   1/1     Running   0          2m2s
