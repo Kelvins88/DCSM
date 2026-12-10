@@ -1,8 +1,8 @@
-== berkas sensitif yang masih dilacak git (harus kosong) ==
+== berkas sensitif yang dilacak git (harus kosong) ==
+(kosong)
+== token tertulis di kode (harus kosong) ==
 (kosong)
 == commit terakhir ==
+c4f0ff8 client: baca token dan sertifikat dari pki/ (di luar git), target lewat Ingress
+eb59948 Tambah manifest Kubernetes, Dockerfile gateway dan storage, serta bukti langkah 1-3
 ea860fa Hapus kunci privat, sertifikat, dan users.json dari repo (diganti CA baru di luar git)
-bee13b9 Add Start_storage.sh script for storage server setup
-1bd7003 README: note that Gateway test key is included
-== sinkron dengan GitHub ==
-## main...origin/main
