@@ -1,8 +1,0 @@
-== berkas sensitif yang dilacak git (harus kosong) ==
-(kosong)
-== token tertulis di kode (harus kosong) ==
-(kosong)
-== commit terakhir ==
-c4f0ff8 client: baca token dan sertifikat dari pki/ (di luar git), target lewat Ingress
-eb59948 Tambah manifest Kubernetes, Dockerfile gateway dan storage, serta bukti langkah 1-3
-ea860fa Hapus kunci privat, sertifikat, dan users.json dari repo (diganti CA baru di luar git)

@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sa-storage-primary
+  namespace: dcsm
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-primary
+  namespace: dcsm
+spec:
+  clusterIP: None
+  selector:
+    app: storage-primary
+  ports:
+    - name: grpc
+      port: 50053
+      targetPort: 50053
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: storage-primary
+  namespace: dcsm
+spec:
+  serviceName: storage-primary
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage-primary
+  template:
+    metadata:
+      labels:
+        app: storage-primary
+        tier: storage
+    spec:
+      serviceAccountName: sa-storage-primary
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: storage
+          image: dcsm-storage:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: STORAGE_ROLE, value: "primary" }
+            - { name: STORAGE_PORT, value: "50053" }
+            - { name: DATA_DIR, value: "/data" }
+            - { name: CERT_DIR, value: "/certs" }
+            - { name: REPLICATE_TO, value: "storage-backup:50054" }
+            - { name: GRPC_VERBOSITY, value: "ERROR" }
+          ports:
+            - containerPort: 50053
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 256Mi }
+          readinessProbe:
+            tcpSocket: { port: 50053 }
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            tcpSocket: { port: 50053 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: certs, mountPath: /certs, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: certs
+          secret:
+            secretName: storage-primary-tls
+            defaultMode: 0440
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

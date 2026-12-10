@@ -1,5 +1,0 @@
-"--enable-ssl-passthrough"]
-NAME                                        READY   STATUS      RESTARTS   AGE
-ingress-nginx-admission-create-h229h        0/1     Completed   0          3m52s
-ingress-nginx-admission-patch-kb6wb         0/1     Completed   0          3m52s
-ingress-nginx-controller-8695db84c8-bhgcs   1/1     Running     0          38s

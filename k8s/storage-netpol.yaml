@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: storage-primary-policy
+  namespace: dcsm
+spec:
+  podSelector:
+    matchLabels:
+      app: storage-primary
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api-gateway
+      ports:
+        - { protocol: TCP, port: 50053 }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: storage-backup
+      ports:
+        - { protocol: TCP, port: 50054 }
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: storage-backup-policy
+  namespace: dcsm
+spec:
+  podSelector:
+    matchLabels:
+      app: storage-backup
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api-gateway
+        - podSelector:
+            matchLabels:
+              app: storage-primary
+      ports:
+        - { protocol: TCP, port: 50054 }
+  egress: []
