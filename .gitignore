@@ -8,3 +8,13 @@ audit_log.jsonl
 downloaded_test.txt
 logs/
 *-key.pem
+
+*.pem
+*.key
+users.json
+pki/
+ca certificate/
+storage/*/certs/
+certs/
+*.csr
+*.cnf
