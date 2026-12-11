@@ -1,0 +1,23 @@
+=== INS-2 DETEKSI, waktu: 2026-12-11T01:29:59Z ===
+--- pengguna mengunduh berkas ---
+Success: False
+Message: Integritas file rusak: SHA-256 tidak cocok
+--- log Pod Storage Primary ---
+[PRIMARY] DENY | action=download file=smoke-test.txt checksum mismatch — integritas rusak
+--- audit log JSON Storage Primary ---
+{"timestamp": "2026-12-11T01:30:00.212592+00:00", "role": "primary", "action": "download", "filename": "smoke-test.txt", "decision": "DENY", "detail": "checksum mismatch \u2014 integritas rusak"}
+=== INS-3 ANALISIS ===
+--- checksum yang tercatat saat upload (metadata) ---
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+--- hash aktual: Primary lalu Backup ---
+ad2c89ba6d837077289e33270f58b56004276936d529bbb7c541b0573539b1d3  /app/data/files/smoke-test.txt
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  /app/data/files/smoke-test.txt
+=== INS-4 PEMULIHAN dari Backup, waktu: 2026-12-11T01:30:05Z ===
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  /app/data/files/smoke-test.txt
+=== INS-5 VALIDASI, waktu: 2026-12-11T01:30:08Z ===
+Success: True
+Message: OK
+Tersimpan sebagai: downloaded_smoke-test.txt
+Checksum: f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  smoke-test.txt
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  downloaded_smoke-test.txt

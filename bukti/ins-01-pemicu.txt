@@ -1,0 +1,8 @@
+=== INS-1 PEMICU, waktu mulai: 2026-12-11T01:28:43Z ===
+--- kondisi normal: hash berkas di Primary dan Backup ---
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  /app/data/files/smoke-test.txt
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  /app/data/files/smoke-test.txt
+--- isi berkas di disk Primary diubah langsung (simulasi penyerang) ---
+waktu pemicu: 2026-12-11T01:28:45Z
+--- hash berkas di Primary setelah diubah ---
+ad2c89ba6d837077289e33270f58b56004276936d529bbb7c541b0573539b1d3  /app/data/files/smoke-test.txt
