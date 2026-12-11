@@ -1,0 +1,43 @@
+=== 1. kondisi awal ===
+NAME                       READY   STATUS    RESTARTS      AGE
+gateway-7bc69d8fc8-2gm7z   1/1     Running   1 (43m ago)   10h
+storage-backup-0           1/1     Running   1 (43m ago)   10h
+storage-primary-0          1/1     Running   1 (43m ago)   10h
+=== 2. Primary dimatikan ===
+statefulset.apps/storage-primary scaled
+pod/storage-primary-0 condition met
+NAME                       READY   STATUS    RESTARTS      AGE
+gateway-7bc69d8fc8-2gm7z   1/1     Running   1 (43m ago)   10h
+storage-backup-0           1/1     Running   1 (43m ago)   10h
+=== 3. download saat Primary mati ===
+Success: True
+Message: OK
+Tersimpan sebagai: downloaded_smoke-test.txt
+Checksum: f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  smoke-test.txt
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  downloaded_smoke-test.txt
+=== 4. list saat Primary mati ===
+smoke-test.txt            | Secret       | owner=admin1 | f55551cca7f0cb45...
+netpol-test.txt           | Secret       | owner=admin1 | b0a9c889ad84e466...
+=== 5. bukti dilayani Backup ===
+[BACKUP] ALLOW | action=upload file=netpol-test.txt by=admin1 sha256=b0a9c889ad84e466...
+[BACKUP] ALLOW | action=list file=- by=admin1 count=2
+[BACKUP] ALLOW | action=download file=smoke-test.txt by=admin1
+[BACKUP] ALLOW | action=list file=- by=admin1 count=2
+[STORAGE UNREACHABLE] target=storage-primary:50053 method=Download error=StatusCode.DEADLINE_EXCEEDED
+[FAILOVER] Primary down saat download, mengarahkan ke Backup
+[DOWNLOAD via Gateway] smoke-test.txt by admin1: success=True
+[AUDIT] ALLOW | user=admin1 action=list file=- reason=
+[STORAGE UNREACHABLE] target=storage-primary:50053 method=List error=StatusCode.DEADLINE_EXCEEDED
+[FAILOVER] Primary down saat list, mengarahkan ke Backup
+=== 6. pemulihan: Primary dinyalakan lagi ===
+statefulset.apps/storage-primary scaled
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Success: True
+Message: OK
+Tersimpan sebagai: downloaded_smoke-test.txt
+Checksum: f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+[PRIMARY] ALLOW | action=list file=- by=admin1 count=2
+[PRIMARY] ALLOW | action=download file=smoke-test.txt by=admin1

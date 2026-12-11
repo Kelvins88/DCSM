@@ -1,0 +1,8 @@
+=== UJ-04 kontrol: client resmi dengan sertifikat ===
+smoke-test.txt            | Secret       | owner=admin1 | f55551cca7f0cb45...
+netpol-test.txt           | Secret       | owner=admin1 | b0a9c889ad84e466...
+=== UJ-04 uji: client tanpa sertifikat ===
+target: gateway.dcsm.local:443
+kredensial: CA saja, tanpa sertifikat client
+HASIL: koneksi DITOLAK, status=UNAVAILABLE
+detail: failed to connect to all addresses; last error: UNAVAILABLE: ipv4:192.168.49.2:443: Socket closed

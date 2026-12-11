@@ -1,0 +1,29 @@
+########## RUN A: keadaan asli repo, manifest, image ##########
+token aktif yang dicocokkan: 3 (nilai tidak dicetak)
+=== 1. berkas yang dilacak Git ===
+  diperiksa: 54 berkas
+=== 2. manifest Kubernetes (k8s/, tests/) ===
+  diperiksa: 7 manifest
+=== 3. image dcsm-gateway:1.0 (folder aplikasi /app dan berkas kredensial di seluruh image) ===
+  diperiksa: 5 berkas di /app
+=== 3. image dcsm-storage:1.0 (folder aplikasi /app dan berkas kredensial di seluruh image) ===
+  diperiksa: 3 berkas di /app
+HASIL: BERSIH, tidak ada kredensial tertinggal
+kode keluar: 0
+########## RUN B: kebocoran palsu sengaja ditanam di /tmp/uji07-tanam ##########
+token aktif yang dicocokkan: 3 (nilai tidak dicetak)
+=== 1. berkas yang dilacak Git ===
+  diperiksa: 54 berkas
+=== 2. manifest Kubernetes (k8s/, tests/) ===
+  diperiksa: 7 manifest
+=== 3. image dcsm-gateway:1.0 (folder aplikasi /app dan berkas kredensial di seluruh image) ===
+  diperiksa: 5 berkas di /app
+=== 3. image dcsm-storage:1.0 (folder aplikasi /app dan berkas kredensial di seluruh image) ===
+  diperiksa: 3 berkas di /app
+=== 4. folder tambahan /tmp/uji07-tanam ===
+  TEMUAN: /tmp/uji07-tanam/bocor.yaml -> objek Secret ditulis di manifest (baris 1)
+  TEMUAN: /tmp/uji07-tanam/bocor.yaml -> env rahasia diisi nilai langsung (baris 7)
+  TEMUAN: /tmp/uji07-tanam/kunci-bocor-key.pem -> nama berkas kredensial
+  TEMUAN: /tmp/uji07-tanam/kunci-bocor-key.pem -> kunci privat
+HASIL: 4 TEMUAN kredensial
+kode keluar: 1
