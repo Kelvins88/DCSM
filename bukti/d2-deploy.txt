@@ -1,0 +1,128 @@
+[1/6] Build image
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  158.2kB
+Step 1/8 : FROM python:3.11-slim
+ ---> 7032841967d0
+Step 2/8 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     AUDIT_LOG_FILE=/app/logs/audit_log.jsonl
+ ---> Using cache
+ ---> fd2676388fe8
+Step 3/8 : WORKDIR /app
+ ---> Using cache
+ ---> 651d25ef3146
+Step 4/8 : RUN pip install --no-cache-dir grpcio==1.84.0 protobuf==7.36.2  && groupadd --gid 10001 dcsm  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin dcsm  && mkdir -p /app/certs /app/logs  && chown 10001:10001 /app/logs
+ ---> Using cache
+ ---> 9f101c3f0653
+Step 5/8 : COPY gateway/ ./gateway/
+ ---> Using cache
+ ---> c8a44cf1956f
+Step 6/8 : USER 10001:10001
+ ---> Using cache
+ ---> e1ba9aa7400f
+Step 7/8 : EXPOSE 50052
+ ---> Using cache
+ ---> 746ac08dbe97
+Step 8/8 : CMD ["python", "-u", "gateway/gateway_server.py"]
+ ---> Using cache
+ ---> ea8d54cadde3
+Successfully built ea8d54cadde3
+Successfully tagged dcsm-gateway:1.0
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon     41kB
+Step 1/8 : FROM python:3.11-slim
+ ---> 7032841967d0
+Step 2/8 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     STORAGE_PORT=50053     DATA_DIR=/app/data     CERT_DIR=/app/certs
+ ---> Using cache
+ ---> 68c2dd37741e
+Step 3/8 : WORKDIR /app
+ ---> Using cache
+ ---> ea7165301e3b
+Step 4/8 : RUN pip install --no-cache-dir grpcio==1.84.0 protobuf==7.36.2  && groupadd --gid 10001 dcsm  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin dcsm  && mkdir -p /app/certs /app/data  && chown 10001:10001 /app/data
+ ---> Using cache
+ ---> 311a151eae0d
+Step 5/8 : COPY storage_server.py storage_pb2.py storage_pb2_grpc.py ./
+ ---> Using cache
+ ---> 30ef201db752
+Step 6/8 : USER 10001:10001
+ ---> Using cache
+ ---> 6279c5967bf2
+Step 7/8 : EXPOSE 50053
+ ---> Using cache
+ ---> a167e550ce38
+Step 8/8 : CMD ["python", "-u", "storage_server.py"]
+ ---> Using cache
+ ---> 720783d25f28
+Successfully built 720783d25f28
+Successfully tagged dcsm-storage:1.0
+[2/6] Muat image ke minikube
+[3/6] Namespace
+namespace/dcsm unchanged
+[4/6] Secret dari pki/ dan users.json
+Warning: resource secrets/gateway-tls is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+secret/gateway-tls configured
+Warning: resource secrets/primary-tls is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+secret/primary-tls configured
+Warning: resource secrets/backup-tls is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+secret/backup-tls configured
+Warning: resource secrets/gateway-users is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+secret/gateway-users configured
+[5/6] Apply manifest
+pod/ingress-nginx-controller-d7cd8c989-w9sfz condition met
+serviceaccount/gateway-sa unchanged
+serviceaccount/primary-sa unchanged
+serviceaccount/backup-sa unchanged
+role.rbac.authorization.k8s.io/gateway-role configured
+role.rbac.authorization.k8s.io/primary-role configured
+role.rbac.authorization.k8s.io/backup-role configured
+rolebinding.rbac.authorization.k8s.io/gateway-rolebinding unchanged
+rolebinding.rbac.authorization.k8s.io/primary-rolebinding unchanged
+rolebinding.rbac.authorization.k8s.io/backup-rolebinding unchanged
+service/storage-primary-headless unchanged
+service/storage-primary unchanged
+statefulset.apps/storage-primary configured
+service/storage-backup-headless unchanged
+service/storage-backup unchanged
+statefulset.apps/storage-backup configured
+persistentvolumeclaim/audit-log unchanged
+service/gateway unchanged
+deployment.apps/gateway unchanged
+ingress.networking.k8s.io/gateway unchanged
+networkpolicy.networking.k8s.io/default-deny-all unchanged
+networkpolicy.networking.k8s.io/allow-dns-egress unchanged
+networkpolicy.networking.k8s.io/allow-ingress-to-gateway unchanged
+networkpolicy.networking.k8s.io/allow-gateway-egress-to-storage unchanged
+networkpolicy.networking.k8s.io/storage-primary-rules unchanged
+networkpolicy.networking.k8s.io/storage-backup-rules unchanged
+[6/6] Tunggu Pod siap dan aktifkan SSL passthrough
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "gateway" successfully rolled out
+deployment.apps/ingress-nginx-controller patched
+Waiting for deployment "ingress-nginx-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "ingress-nginx-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ingress-nginx-controller" rollout to finish: 0 of 1 updated replicas are available...
+deployment "ingress-nginx-controller" successfully rolled out
+"--enable-ssl-passthrough"]
+NAME                           READY   STATUS    RESTARTS       AGE
+pod/gateway-7bc69d8fc8-2gm7z   1/1     Running   2 (4m2s ago)   17h
+pod/storage-backup-0           1/1     Running   2 (4m2s ago)   17h
+pod/storage-primary-0          1/1     Running   1 (4m2s ago)   6h47m
+
+NAME                               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)     AGE
+service/gateway                    ClusterIP   10.108.52.204    <none>        50052/TCP   17h
+service/storage-backup             ClusterIP   10.105.135.251   <none>        50053/TCP   17h
+service/storage-backup-headless    ClusterIP   None             <none>        50053/TCP   17h
+service/storage-primary            ClusterIP   10.109.29.38     <none>        50053/TCP   17h
+service/storage-primary-headless   ClusterIP   None             <none>        50053/TCP   17h
+
+NAME                                CLASS   HOSTS                ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/gateway   nginx   gateway.dcsm.local   192.168.49.2   80      17h
+SELESAI
+=== uji list admin1 ===
+smoke-test.txt            | Secret       | owner=admin1 | f55551cca7f0cb45...
+netpol-test.txt           | Secret       | owner=admin1 | b0a9c889ad84e466...

@@ -1,93 +1,65 @@
-# Secure Distributed File Storage System
+# Secure Distributed File Storage di Kubernetes
 
-Proyek UTS Distributed Computing Security Model. Sistem penyimpanan berkas terdistribusi dengan keamanan transport (mTLS), otorisasi (RBAC dan Bell-LaPadula), integritas berkas (SHA-256), replikasi Primary-Backup, dan audit log JSON.
+UAS Distributed Computing Security Model (1604C49G), Universitas Surabaya, KP R.
 
-## Arsitektur
+Anggota: Ericko Sutanto (160423088), Kelvin Letsen (160423109), Adrian Devon Budiman (160423118).
 
-Client -> API Gateway (gRPC, mTLS, port 50052) -> Storage Primary (port 50053) -> Storage Backup (replikasi sinkron).
-Jika Primary tidak dapat dihubungi, Gateway beralih otomatis ke Backup.
+Sistem penyimpanan berkas dari UTS (Gateway, Storage Primary, Storage Backup dengan gRPC dan mTLS)
+dijalankan di minikube pada namespace `dcsm`. Client terhubung ke Gateway lewat Ingress dengan
+SSL passthrough di `gateway.dcsm.local:443`. Penjelasan arsitektur dan kontrol keamanan ada di
+Design & Security Document.
 
-## Struktur Folder
+## Isi repo
 
-| Folder / berkas | Isi |
-| --- | --- |
-| `proto/storage.proto` | Kontrak gRPC: Upload, Download, List, Delete |
-| `gateway/` | API Gateway (autentikasi token, RBAC, Bell-LaPadula, audit log, failover) |
-| `storage/storage-primary`, `storage/storage-backup` | Storage Node beserta sertifikatnya |
-| `client/` | Client baris perintah |
-| `ca certificate/` | Sertifikat CA dan sertifikat client |
-| `users.json` | Daftar pengguna uji (token, peran, clearance) |
-| `docker-compose.yml`, `docker-compose.override.yml` | Deployment satu mesin |
-| `docker-compose.zerotier.yml` | Override untuk Storage di laptop terpisah |
-| `run_tests.sh` | Skrip pengujian TC-01 sampai TC-05 |
+- `k8s/` manifest Kubernetes dan Dockerfile
+- `scripts/` skrip deploy dan aktivasi SSL passthrough
+- `tests/` skrip pengujian
+- `bukti/` output terminal hasil pengujian dan skenario insiden
+- `gateway/`, `storage/`, `client/`, `proto/` kode aplikasi dari UTS
 
-## Prasyarat
+Berkas Docker Compose dan `run_tests.sh` adalah peninggalan UTS dan tidak dipakai lagi.
 
-- Docker dan Docker Compose v2
-- Python 3.11+ untuk client: `pip install grpcio==1.84.0 protobuf==7.36.2`
+## Persiapan
 
-## Menjalankan (satu mesin)
-
-Kunci privat Gateway tidak disertakan di repository karena alasan keamanan. Siapkan folder `certs/` terlebih dahulu:
+Dibutuhkan Docker, kubectl, minikube dengan Calico dan addon ingress, serta Python 3.
 
 ```bash
-mkdir -p certs
-cp "ca certificate/ca-cert.pem" "ca certificate/gateway-cert.pem" certs/
-# letakkan gateway-key.pem (disediakan terpisah oleh tim) di certs/
+minikube start --cni=calico
+minikube addons enable ingress
+echo "$(minikube ip) gateway.dcsm.local" | sudo tee -a /etc/hosts
+python3 -m venv venv && source venv/bin/activate
+pip install grpcio==1.84.0 protobuf==7.36.2
 ```
 
-Lalu jalankan seluruh sistem:
+Sertifikat, kunci, dan token tidak disimpan di repo. Sebelum deploy, folder `pki/` (sertifikat CA,
+Gateway, Storage, client, dan `client-tokens.json`) serta `users.json` di root repo harus sudah ada.
+
+## Deploy
 
 ```bash
-docker compose up --build -d
-docker compose ps
+./scripts/deploy.sh
 ```
 
-## Pengguna Uji
+Setiap kali minikube dinyalakan ulang, jalankan `./scripts/enable-ssl-passthrough.sh` setelah semua Pod siap.
 
-| Pengguna | Peran | Clearance | Hak akses |
-| --- | --- | --- | --- |
-| admin1 | admin | Secret | upload, download, list, delete |
-| budi | staff | Confidential | upload, download, list |
-| citra | guest | Public | download, list |
+## Menjalankan client
 
-Aturan Bell-LaPadula: membaca dan menampilkan daftar hanya untuk berkas berlabel setara atau di bawah clearance (no read-up). Mengunggah hanya ke label setara atau di atas clearance (no write-down).
-
-## Memakai Client
+Dari folder `client/`:
 
 ```bash
-cd client
-python client.py upload budi /tmp/laporan.txt Confidential
-python client.py list budi
-python client.py download budi laporan.txt
-python client.py delete admin1 laporan.txt
+python client.py upload <user> <file> <label>
+python client.py download <user> <file>
+python client.py list <user>
 ```
+
+Pengguna uji: `admin1` (admin, Secret), `budi` (staff, Confidential), `citra` (guest, Public).
 
 ## Pengujian
 
-```bash
-./run_tests.sh
-```
-
-| ID | Skenario | Cara |
-| --- | --- | --- |
-| TC-01 | Upload oleh user berwenang, tereplikasi, audit ALLOW | `run_tests.sh` |
-| TC-02 | Pelanggaran Bell-LaPadula, audit DENY | `run_tests.sh` |
-| TC-03 | Berkas diubah di disk terdeteksi (SHA-256) | `run_tests.sh` |
-| TC-04 | Koneksi tanpa sertifikat ditolak | `run_tests.sh` |
-| TC-05 | Primary mati, baca dialihkan ke Backup | `run_tests.sh` |
-| TC-06 | `docker compose up` kurang dari 3 menit | `time docker compose up --build -d` |
-
-## Mode Laptop Terpisah (ZeroTier)
-
-Storage dijalankan di laptop lain yang tergabung dalam jaringan ZeroTier yang sama (Primary port 50053, Backup port 50054). Pada laptop Gateway, jalankan hanya Gateway:
+Daftar skenario UJ-01 sampai UJ-08 beserta ekspektasinya ada di laporan. Skrip pendukung:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.zerotier.yml up -d --build --no-deps gateway
+python tests/uji04_tanpa_sertifikat.py      # UJ-04 client tanpa sertifikat
+kubectl apply -f tests/netpol-test-pod.yaml  # UJ-05 lalu cek: kubectl -n dcsm logs netpol-test
+python tests/cek_kredensial.py               # UJ-07 pemindaian kredensial
 ```
-
-## Catatan Keamanan
-
-Seluruh token dan kunci pada repository ini adalah data uji untuk keperluan tugas kuliah, tidak untuk lingkungan produksi. Audit log Gateway tersimpan di `logs/audit_log.jsonl`.
-
-Catatan: kunci uji Gateway (certs/gateway-key.pem) sudah disertakan pada repository publik ini, sehingga langkah penyiapan manual folder certs/ di atas tidak diperlukan. Seluruh kunci hanya untuk pengujian.
