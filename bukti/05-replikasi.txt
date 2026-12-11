@@ -1,0 +1,12 @@
+=== 1. log Primary: upload dan replikasi ===
+[PRIMARY] DENY | action=download file=smoke-test.txt tidak ditemukan
+[PRIMARY] ALLOW | action=upload file=smoke-test.txt by=admin1 sha256=f55551cca7f0cb45...
+[PRIMARY] ALLOW | action=replicate_upload file=smoke-test.txt berhasil sync ke backup
+[PRIMARY] ALLOW | action=download file=smoke-test.txt by=admin1
+=== 2. log Backup: menerima replikasi ===
+[BACKUP] ALLOW | action=upload file=smoke-test.txt by=admin1 sha256=f55551cca7f0cb45...
+=== 3. berkas di disk Backup ===
+total 4
+-rw-r--r-- 1 dcsm dcsm 45 Dec 11 00:42 smoke-test.txt
+=== 4. SHA-256 berkas di Backup ===
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  /app/data/files/smoke-test.txt

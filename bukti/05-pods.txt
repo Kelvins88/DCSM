@@ -1,0 +1,19 @@
+NAME                           READY   STATUS    RESTARTS   AGE     IP              NODE       NOMINATED NODE   READINESS GATES
+pod/gateway-7bc69d8fc8-2gm7z   1/1     Running   0          117s    10.244.120.82   minikube   <none>           <none>
+pod/storage-backup-0           1/1     Running   0          3m56s   10.244.120.81   minikube   <none>           <none>
+pod/storage-primary-0          1/1     Running   0          3m57s   10.244.120.80   minikube   <none>           <none>
+
+NAME                               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)     AGE     SELECTOR
+service/gateway                    ClusterIP   10.108.52.204    <none>        50052/TCP   118s    app=gateway
+service/storage-backup             ClusterIP   10.105.135.251   <none>        50053/TCP   3m57s   app=storage-backup
+service/storage-backup-headless    ClusterIP   None             <none>        50053/TCP   3m57s   app=storage-backup
+service/storage-primary            ClusterIP   10.109.29.38     <none>        50053/TCP   3m57s   app=storage-primary
+service/storage-primary-headless   ClusterIP   None             <none>        50053/TCP   3m57s   app=storage-primary
+
+NAME                                CLASS   HOSTS                ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/gateway   nginx   gateway.dcsm.local   192.168.49.2   80      117s
+
+NAME                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/audit-log                Bound    pvc-bf78d8e8-03bc-4a1f-a236-d4494304b155   1Gi        RWO            standard       <unset>                 118s    Filesystem
+persistentvolumeclaim/data-storage-backup-0    Bound    pvc-da14f65a-d8ce-40aa-a257-90783e1d7f6e   1Gi        RWO            standard       <unset>                 3m56s   Filesystem
+persistentvolumeclaim/data-storage-primary-0   Bound    pvc-6f1f943a-fed2-43f0-9d68-b2bcdd55d26c   1Gi        RWO            standard       <unset>                 3m57s   Filesystem

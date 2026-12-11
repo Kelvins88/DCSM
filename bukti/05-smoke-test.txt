@@ -1,0 +1,14 @@
+=== 1. upload (admin1, label Secret) ===
+Success: True
+Message: File tersimpan
+Checksum: f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+=== 2. list ===
+smoke-test.txt            | Secret       | owner=admin1 | f55551cca7f0cb45...
+=== 3. download ===
+Success: True
+Message: OK
+Tersimpan sebagai: downloaded_smoke-test.txt
+Checksum: f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5
+=== 4. SHA-256 asli vs hasil download ===
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  smoke-test.txt
+f55551cca7f0cb457eef5a85c03360a5a0157288b5abc63aa4e5049ac49138a5  downloaded_smoke-test.txt
