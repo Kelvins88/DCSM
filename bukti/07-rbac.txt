@@ -1,0 +1,38 @@
+=== 1. binding yang menyebut ServiceAccount dcsm (cluster-wide) ===
+NAME                                                                                                                 ROLE                                                                                AGE   USERS                            GROUPS                                            SERVICEACCOUNTS
+NAMESPACE       NAME                                                                                      ROLE                                                  AGE   USERS                                                   GROUPS                                                          SERVICEACCOUNTS
+dcsm            rolebinding.rbac.authorization.k8s.io/backup-rolebinding                                  Role/backup-role                                      10h                                                                                                                           dcsm/backup-sa
+dcsm            rolebinding.rbac.authorization.k8s.io/gateway-rolebinding                                 Role/gateway-role                                     10h                                                                                                                           dcsm/gateway-sa
+dcsm            rolebinding.rbac.authorization.k8s.io/primary-rolebinding                                 Role/primary-role                                     10h                                                                                                                           dcsm/primary-sa
+=== 2. hak akses tiap ServiceAccount di API Kubernetes ===
+gateway-sa  get secrets        no
+gateway-sa  list secrets       no
+gateway-sa  list pods          no
+gateway-sa  create pods        no
+gateway-sa  create pods/exec   no
+gateway-sa  list deployments   no
+gateway-sa  get configmaps     no
+gateway-sa  * *                no
+primary-sa  get secrets        no
+primary-sa  list secrets       no
+primary-sa  list pods          no
+primary-sa  create pods        no
+primary-sa  create pods/exec   no
+primary-sa  list deployments   no
+primary-sa  get configmaps     no
+primary-sa  * *                no
+backup-sa   get secrets        no
+backup-sa   list secrets       no
+backup-sa   list pods          no
+backup-sa   create pods        no
+backup-sa   create pods/exec   no
+backup-sa   list deployments   no
+backup-sa   get configmaps     no
+backup-sa   * *                no
+=== 3. token ServiceAccount tidak dipasang ke Pod ===
+NAME         AUTOMOUNT
+gateway-sa   false
+primary-sa   false
+backup-sa    false
+ls: cannot access '/var/run/secrets/kubernetes.io/serviceaccount': No such file or directory
+command terminated with exit code 2

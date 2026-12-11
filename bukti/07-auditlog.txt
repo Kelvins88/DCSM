@@ -1,0 +1,24 @@
+=== 1. citra (guest) mencoba upload ===
+Success: False
+Message: Ditolak: Role 'guest' tidak diizinkan melakukan 'upload'
+=== 2. budi (Confidential) mencoba download berkas Secret ===
+Success: False
+Message: Ditolak: Clearance 'Confidential' tidak boleh akses label 'Secret'
+=== 3. citra (guest) melihat daftar berkas ===
+(kosong atau tidak diizinkan)
+=== 4. audit log Gateway (JSON, 8 baris terakhir) ===
+lokasi: /app/logs/audit_log.jsonl
+{"timestamp": "2026-12-11T00:42:38.284094+00:00", "user": "admin1", "action": "upload", "filename": "smoke-test.txt", "decision": "ALLOW", "reason": ""}
+{"timestamp": "2026-12-11T00:42:39.230186+00:00", "user": "admin1", "action": "list", "filename": "-", "decision": "ALLOW", "reason": ""}
+{"timestamp": "2026-12-11T00:42:39.808455+00:00", "user": "admin1", "action": "download", "filename": "smoke-test.txt", "decision": "ALLOW", "reason": ""}
+{"timestamp": "2026-12-11T00:47:25.545526+00:00", "user": "admin1", "action": "upload", "filename": "netpol-test.txt", "decision": "ALLOW", "reason": ""}
+{"timestamp": "2026-12-11T00:47:26.343853+00:00", "user": "admin1", "action": "download", "filename": "netpol-test.txt", "decision": "ALLOW", "reason": ""}
+{"timestamp": "2026-12-11T00:57:28.640565+00:00", "user": "citra", "action": "upload", "filename": "netpol-test.txt", "decision": "DENY", "reason": "Role 'guest' tidak diizinkan melakukan 'upload'"}
+{"timestamp": "2026-12-11T00:57:29.385910+00:00", "user": "budi", "action": "download", "filename": "smoke-test.txt", "decision": "DENY", "reason": "Clearance 'Confidential' tidak boleh akses label 'Secret'"}
+{"timestamp": "2026-12-11T00:57:29.891748+00:00", "user": "citra", "action": "list", "filename": "-", "decision": "ALLOW", "reason": ""}
+=== 5. sinyal tambahan: log Pod Storage Primary ===
+[PRIMARY] ALLOW | action=replicate_upload file=netpol-test.txt berhasil sync ke backup
+[PRIMARY] ALLOW | action=list file=- by=admin1 count=2
+[PRIMARY] ALLOW | action=download file=netpol-test.txt by=admin1
+[PRIMARY] ALLOW | action=list file=- by=budi count=2
+[PRIMARY] ALLOW | action=list file=- by=citra count=2

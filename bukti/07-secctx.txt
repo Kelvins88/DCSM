@@ -1,0 +1,32 @@
+=== 1. label Pod Security Standard namespace ===
+NAME   STATUS   AGE   LABELS
+dcsm   Active   16h   kubernetes.io/metadata.name=dcsm,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce-version=latest,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+=== 2. securityContext dan resources tiap Pod ===
+gateway-7bc69d8fc8-2gm7z
+  pod      : {"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}
+  container: {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true}
+  resources: {"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"25m","memory":"64Mi"}}
+storage-backup-0
+  pod      : {"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}
+  container: {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true}
+  resources: {"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"25m","memory":"64Mi"}}
+storage-primary-0
+  pod      : {"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}
+  container: {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true}
+  resources: {"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"25m","memory":"64Mi"}}
+=== 3. uji langsung di dalam container ===
+--- deploy/gateway
+uid=10001(dcsm) gid=10001(dcsm) groups=10001(dcsm)
+touch: cannot touch '/app/coba-tulis': Read-only file system
+CapEff:	0000000000000000
+NoNewPrivs:	1
+--- storage-primary-0
+uid=10001(dcsm) gid=10001(dcsm) groups=10001(dcsm)
+touch: cannot touch '/app/coba-tulis': Read-only file system
+CapEff:	0000000000000000
+NoNewPrivs:	1
+--- storage-backup-0
+uid=10001(dcsm) gid=10001(dcsm) groups=10001(dcsm)
+touch: cannot touch '/app/coba-tulis': Read-only file system
+CapEff:	0000000000000000
+NoNewPrivs:	1
