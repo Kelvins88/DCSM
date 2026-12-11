@@ -1,0 +1,7 @@
+=== Pod uji tak berwenang (label app=netpol-test) mencoba menyambung ===
+NAME          READY   STATUS      RESTARTS   AGE   LABELS
+netpol-test   0/1     Completed   0          28s   app=netpol-test
+=== hasil percobaan koneksi ===
+storage-primary:50053 (10.109.29.38) DITOLAK: TimeoutError
+storage-backup:50053 (10.105.135.251) DITOLAK: TimeoutError
+gateway:50052 (10.108.52.204) DITOLAK: TimeoutError

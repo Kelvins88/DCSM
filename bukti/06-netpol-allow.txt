@@ -1,0 +1,24 @@
+=== 1. NetworkPolicy yang aktif ===
+NAME                              POD-SELECTOR          AGE
+allow-dns-egress                  <none>                32s
+allow-gateway-egress-to-storage   app=gateway           32s
+allow-ingress-to-gateway          app=gateway           32s
+default-deny-all                  <none>                32s
+storage-backup-rules              app=storage-backup    32s
+storage-primary-rules             app=storage-primary   32s
+=== 2. upload lewat Ingress ke Gateway ke Primary ===
+Success: True
+Message: File tersimpan
+Checksum: b0a9c889ad84e466d3d54626c71572bc4c71f2b58f0d8b94c59536e3b54697a3
+=== 3. download ===
+Success: True
+Message: OK
+Tersimpan sebagai: downloaded_netpol-test.txt
+Checksum: b0a9c889ad84e466d3d54626c71572bc4c71f2b58f0d8b94c59536e3b54697a3
+=== 4. SHA-256 asli vs hasil download ===
+b0a9c889ad84e466d3d54626c71572bc4c71f2b58f0d8b94c59536e3b54697a3  netpol-test.txt
+b0a9c889ad84e466d3d54626c71572bc4c71f2b58f0d8b94c59536e3b54697a3  downloaded_netpol-test.txt
+=== 5. replikasi Primary ke Backup ===
+[PRIMARY] ALLOW | action=upload file=netpol-test.txt by=admin1 sha256=b0a9c889ad84e466...
+[PRIMARY] ALLOW | action=replicate_upload file=netpol-test.txt berhasil sync ke backup
+[PRIMARY] ALLOW | action=download file=netpol-test.txt by=admin1

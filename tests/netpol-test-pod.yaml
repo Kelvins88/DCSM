@@ -1,0 +1,50 @@
+# Pod uji tak berwenang untuk membuktikan NetworkPolicy menolak jalur yang tidak diizinkan.
+# Label app=netpol-test tidak cocok dengan aturan izin mana pun di k8s/50-networkpolicy.yaml.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: netpol-test
+  namespace: dcsm
+  labels:
+    app: netpol-test
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: test
+      image: dcsm-storage:1.0
+      imagePullPolicy: Never
+      command: ["python", "-c"]
+      args:
+        - |
+          import socket
+          targets = [("storage-primary", 50053), ("storage-backup", 50053), ("gateway", 50052)]
+          for host, port in targets:
+              try:
+                  ip = socket.gethostbyname(host)
+              except Exception as e:
+                  print(f"{host}:{port} DNS gagal: {e}")
+                  continue
+              try:
+                  socket.create_connection((host, port), timeout=5).close()
+                  print(f"{host}:{port} ({ip}) TERHUBUNG")
+              except Exception as e:
+                  print(f"{host}:{port} ({ip}) DITOLAK: {type(e).__name__}")
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
